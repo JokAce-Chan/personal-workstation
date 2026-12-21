@@ -10,7 +10,7 @@ using PersonalWorkstation.Services;
 
 namespace PersonalWorkstation.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+public sealed partial class MainViewModel : ObservableObject
 {
     private readonly DataStoreService _store;
     private readonly Func<NavItem, SubTab, object> _viewFactory;
@@ -53,6 +53,7 @@ public sealed class MainViewModel : ObservableObject
             : $"已保存 {_store.LastSavedAt:HH:mm:ss}";
 
         SelectItem(AllItems.First());
+        InitM2();
     }
 
     // ── 数据 ────────────────────────────────────────────────────────────
@@ -314,6 +315,7 @@ public sealed class MainViewModel : ObservableObject
     {
         foreach (var other in VisibleTabs) other.IsSelected = ReferenceEquals(other, tab);
         SelectedTab = tab;
+        if (_m2Ready && tab is not null && (tab.Key.StartsWith("home") || tab.Key.StartsWith("plan"))) RefreshM2();
         CurrentView = tab is null ? null : EnsureView(tab);
     }
 
@@ -354,6 +356,7 @@ public sealed class MainViewModel : ObservableObject
         Raise(nameof(ModuleTitle));
         Raise(nameof(ModuleSummary));
         Raise(nameof(TodayText));
+        RefreshM2();
         RefreshCurrentView();
     }
 

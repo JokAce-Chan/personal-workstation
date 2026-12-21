@@ -51,6 +51,46 @@ public static class SelfTest
             var saved = File.ReadAllText(store.DataFile, Encoding.UTF8);
             Check("中文按原样写入（未转义成 \\uXXXX）", saved.Contains("测试公司") && saved.Contains("掘金"));
 
+            // ── M2 数据契约：今日计划 + 首页布局 ──────────────────────
+            var today = Helper.Today();
+            var m2data = store.Data;
+            m2data.Plans[today] = new List<PlanTask>
+            {
+                new() { Id = Helper.NewId(), Title = "高优先任务", Priority = "high", Tag = "课程", Sort = 0 },
+                new() { Id = Helper.NewId(), Title = "普通任务", Priority = "normal", Tag = "生活", Sort = 1, Done = true, DoneAt = Helper.Now() },
+                new() { Id = Helper.NewId(), Title = "低优先任务", Priority = "low", Tag = "项目", Sort = 2 },
+            };
+            m2data.QuickNotes.Add(new QuickNote { Id = Helper.NewId(), Text = "置顶备忘", Pinned = true });
+            m2data.Home.CardOrder.AddRange(new[] { "plan", "note", "course", "ddl", "project", "algo", "career", "fitness", "diet", "blog" });
+            Check("M2 今日计划任务可写入并保存", store.Save());
+
+            var m2 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            var hasTasks = m2.Plans.TryGetValue(today, out var tasks) && tasks is not null && tasks.Count == 3;
+            Check("M2 任务按日期键正确持久化", hasTasks);
+            Check("M2 任务优先级/标签/完成时间完整",
+                hasTasks && tasks![0].Priority == "high" && tasks[0].Tag == "课程" &&
+                tasks[1].Done && !string.IsNullOrEmpty(tasks[1].DoneAt));
+            Check("M2 完成率可正确计算",
+                hasTasks && (int)Math.Round(tasks!.Count(t => t.Done) * 100.0 / tasks!.Count) == 33);
+            Check("M2 快速备忘置顶状态持久化", m2.QuickNotes.Any(n => n.Pinned && n.Text == "置顶备忘"));
+            Check("M2 首页卡片顺序持久化", m2.Home.CardOrder.Count == 10 && m2.Home.CardOrder[0] == "plan");
+
+            var tomorrow = Helper.Date(DateTime.Today.AddDays(1));
+            if (hasTasks)
+            {
+                var moved = tasks![0];
+                m2.Plans[today].Remove(moved);
+                if (!m2.Plans.TryGetValue(tomorrow, out var tmr) || tmr is null)
+                {
+                    tmr = new List<PlanTask>();
+                    m2.Plans[tomorrow] = tmr;
+                }
+                moved.Sort = tmr.Count;
+                tmr.Add(moved);
+            }
+            Check("M2 任务顺延到明天后落在新日期键",
+                m2.Plans[tomorrow].Any(t => t.Title == "高优先任务") && !m2.Plans[today].Any(t => t.Title == "高优先任务"));
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);

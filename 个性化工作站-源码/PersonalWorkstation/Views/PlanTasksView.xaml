@@ -1,0 +1,99 @@
+<UserControl x:Class="PersonalWorkstation.Views.PlanTasksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+
+      <!-- 日期切换 -->
+      <Grid Margin="0,0,0,14">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Style="{StaticResource IconButton}" Content="&#xE76B;" Command="{Binding PrevDayCommand}" ToolTip="前一天"/>
+          <TextBlock Text="{Binding PlanDateLabel}" Style="{StaticResource CardTitle}" Margin="10,0,10,0" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource IconButton}" Content="&#xE76C;" Command="{Binding NextDayCommand}" ToolTip="后一天"/>
+          <Button Style="{StaticResource SecondaryButton}" Content="今天" Height="28" Margin="10,0,0,0"
+                  Command="{Binding TodayCommand}" Visibility="{Binding IsViewingToday, Converter={StaticResource InvertBoolToVis}}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <TextBlock Text="{Binding PlanProgressText}" FontSize="18" FontWeight="SemiBold"
+                     Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- 新建任务 -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <TextBox Grid.Column="0" Text="{Binding NewTaskTitle, UpdateSourceTrigger=PropertyChanged}" Height="32"
+                   VerticalContentAlignment="Center" Padding="10,0" Background="{DynamicResource InputBg}"
+                   BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1"
+                   Foreground="{DynamicResource TextPrimary}" KeyDown="NewTask_KeyDown" ToolTip="输入任务后回车添加"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding NewTaskPriorities}" DisplayMemberPath="Key" SelectedValuePath="Value"
+                    SelectedValue="{Binding NewTaskPriority}" Width="70" Height="32" Margin="8,0,0,0" ToolTip="优先级"/>
+          <ComboBox Grid.Column="2" ItemsSource="{Binding TaskTagOptions}" SelectedValue="{Binding NewTaskTag}"
+                    Width="104" Height="32" Margin="8,0,0,0" ToolTip="模块标签"/>
+          <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="添加" Margin="8,0,0,0"
+                  Command="{Binding AddTaskCommand}"/>
+        </Grid>
+      </Border>
+
+      <!-- 任务列表 -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <Grid>
+          <ItemsControl ItemsSource="{Binding PlanTasks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,9">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="4"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" CornerRadius="2" Margin="0,2,10,2" Width="4" Background="{DynamicResource Accent}"/>
+                    <CheckBox Grid.Column="1" IsChecked="{Binding Done, Mode=OneWay}" VerticalAlignment="Center"
+                              Command="{Binding DataContext.ToggleTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}" Margin="0,0,10,0"/>
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimary}"/>
+                      <TextBlock Text="{Binding Tag, StringFormat=标签：{0}}" Style="{StaticResource Dim}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Button Style="{StaticResource IconButton}" Content="&#xE74A;" ToolTip="上移" FontSize="11"
+                              Command="{Binding DataContext.MoveTaskUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}"/>
+                      <Button Style="{StaticResource IconButton}" Content="&#xE74B;" ToolTip="下移" FontSize="11"
+                              Command="{Binding DataContext.MoveTaskDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}"/>
+                      <Button Style="{StaticResource IconButton}" Content="&#xE7C5;" ToolTip="顺延到明天" FontSize="11"
+                              Command="{Binding DataContext.PostponeTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}"/>
+                      <Button Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="删除" FontSize="11"
+                              Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="这一天还没有任务。用上面的输入框添加一条，或点「拉取临近 DDL」。" Style="{StaticResource Dim}"
+                     Padding="4,10" Visibility="{Binding PlanTotalCount, Converter={StaticResource ZeroToVisible}}"/>
+        </Grid>
+      </Border>
+
+      <!-- 批量操作 -->
+      <StackPanel Orientation="Horizontal">
+        <Button Style="{StaticResource SecondaryButton}" Content="批量顺延未完成项" Command="{Binding PostponeAllCommand}"/>
+        <Button Style="{StaticResource SecondaryButton}" Content="拉取临近 DDL" Margin="8,0,0,0" Command="{Binding PullDdlCommand}"/>
+        <Button Style="{StaticResource LinkButton}" Content="{Binding UndoDeleteText}" Margin="12,0,0,0"
+                Command="{Binding UndoDeleteCommand}" IsEnabled="{Binding CanUndoDelete}"/>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

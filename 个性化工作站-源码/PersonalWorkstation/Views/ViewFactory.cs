@@ -10,10 +10,16 @@ public static class ViewFactory
 {
     public static object Create(NavItem item, SubTab tab)
     {
-        return item.Key switch
+        return tab.Key switch
         {
-            "settings" => new SettingsView { Section = tab.Key },
-            _ => CreatePlaceholder(tab.Key),
+            "home-overview" => new HomeView(),
+            "plan-tasks" => new PlanTasksView(),
+            "plan-calendar" => new PlanCalendarView(),
+            _ => item.Key switch
+            {
+                "settings" => new SettingsView { Section = tab.Key },
+                _ => CreatePlaceholder(tab.Key),
+            },
         };
     }
 

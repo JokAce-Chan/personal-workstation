@@ -1,0 +1,84 @@
+<UserControl x:Class="PersonalWorkstation.Views.PlanCalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+
+      <Grid Margin="0,0,0,14">
+        <TextBlock Text="月历" Style="{StaticResource CardTitle}"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Style="{StaticResource IconButton}" Content="&#xE76B;" Command="{Binding PrevMonthCommand}" ToolTip="上个月"/>
+          <TextBlock Text="{Binding CalendarTitle}" Style="{StaticResource SectionTitle}" Margin="10,0,10,0" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource IconButton}" Content="&#xE76C;" Command="{Binding NextMonthCommand}" ToolTip="下个月"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- 月历 -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <UniformGrid Columns="7" Margin="0,0,0,6">
+            <TextBlock Text="一" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="二" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="三" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="四" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="五" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="六" Style="{StaticResource Dim}" TextAlignment="Center"/>
+            <TextBlock Text="日" Style="{StaticResource Dim}" TextAlignment="Center"/>
+          </UniformGrid>
+          <ItemsControl ItemsSource="{Binding CalendarDays}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="7" Rows="6"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="4"
+                        Command="{Binding DataContext.SelectCalendarDayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                  <Border CornerRadius="6" Padding="4,6" Background="{DynamicResource NeutralSoft}" Margin="2"
+                          Opacity="{Binding IsCurrentMonth, Converter={StaticResource BoolToOpacity}}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Day}" HorizontalAlignment="Center" FontSize="13"
+                                 Foreground="{DynamicResource TextPrimary}"/>
+                      <Ellipse Width="5" Height="5" HorizontalAlignment="Center" Margin="0,3,0,0"
+                               Fill="{DynamicResource Accent}" Visibility="{Binding HasTasks, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding MonthStatText}" Style="{StaticResource Muted}" Margin="0,0,0,16"/>
+
+      <!-- 近 7 天完成率（自绘柱状图） -->
+      <TextBlock Text="近 7 天完成率" Style="{StaticResource SectionTitle}"/>
+      <Border Style="{StaticResource Card}">
+        <ItemsControl ItemsSource="{Binding WeekCompletion}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Width="64" HorizontalAlignment="Center" Margin="6,0">
+                <TextBlock Text="{Binding Percent, StringFormat={}{0}%}" Style="{StaticResource Dim}"
+                           HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                <Border Width="36" Height="100" Background="{DynamicResource NeutralSoft}" CornerRadius="4"
+                        VerticalAlignment="Bottom" ClipToBounds="True">
+                  <Border Background="{DynamicResource Accent}" CornerRadius="4" VerticalAlignment="Bottom"
+                          Height="{Binding Percent}" MaxHeight="100"/>
+                </Border>
+                <TextBlock Text="{Binding Label}" Style="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
