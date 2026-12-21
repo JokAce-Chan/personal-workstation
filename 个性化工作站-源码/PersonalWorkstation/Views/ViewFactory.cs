@@ -29,6 +29,12 @@ public static class ViewFactory
             "career-applications" => new CareerApplicationsView(),
             "career-interviews" => new CareerInterviewsView(),
             "career-offers" => new CareerOffersView(),
+            "contest-races" => new ContestRacesView(),
+            "contest-certs" => new ContestCertsView(),
+            "blog-schedule" => new BlogScheduleView(),
+            "blog-ideas" => new BlogIdeasView(),
+            "blog-review" => new BlogReviewView(),
+            "blog-platforms" => new BlogPlatformsView(),
             _ => item.Key switch
             {
                 "settings" => new SettingsView { Section = tab.Key },

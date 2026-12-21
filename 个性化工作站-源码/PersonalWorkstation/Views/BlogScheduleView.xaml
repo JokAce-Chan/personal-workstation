@@ -1,0 +1,46 @@
+<UserControl x:Class="PersonalWorkstation.Views.BlogScheduleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1120" HorizontalAlignment="Left" MinWidth="820">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <Grid>
+            <TextBlock Text="内容排期" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding BlogStatText}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
+          </Grid>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding ContentTitle, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="标题"/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding BlogStatuses}" DisplayMemberPath="Key" SelectedValuePath="Value" SelectedValue="{Binding ContentStatus}" Height="30" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="2" Text="{Binding ContentPlanDate, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="计划日期"/>
+            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="添加内容" Command="{Binding AddContentCommand}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding BlogContents}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,8">
+                  <Grid>
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Width="240" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Dim}" Margin="240,0,0,0" Width="70" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PlanDate}" Style="{StaticResource Dim}" Margin="310,0,0,0" Width="100" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Platforms.Count, StringFormat=平台 {0}}" Style="{StaticResource Dim}" Margin="410,0,0,0" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteContentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有内容。" Style="{StaticResource Dim}" Visibility="{Binding BlogContents.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

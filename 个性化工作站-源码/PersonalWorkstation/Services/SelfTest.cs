@@ -120,6 +120,19 @@ public static class SelfTest
             Check("M4 投递与到期提醒数据持久化", m4.Career.Applications.Count(a => a.NextActionDue == Helper.Today()) == 1);
             Check("M4 Offer 持久化", m4.Career.Offers.Count == 1 && m4.Career.Offers[0].Salary == "300/天");
 
+            // ── M5 数据契约：竞赛证书 + 技术输出 ──────────────────────
+            m2data.Contest.Contests.Add(new Contest { Id = "ct-test", Name = "数学建模", Level = "provincial", Status = "preparing" });
+            m2data.Contest.Certifications.Add(new Certification { Id = "cf-test", Name = "四六级", Status = "passed", Score = "500" });
+            m2data.Blog.Platforms.Add("掘金");
+            m2data.Blog.Contents.Add(new BlogContent { Id = "bc-test", Title = "我的第一篇文章", Status = "published", PublishDate = Helper.Today(), Reads = 100 });
+            m2data.Blog.Ideas.Add(new BlogIdea { Id = "bi-test", Text = "写一个 WPF 系列", Tags = new List<string> { "踩坑" } });
+            Check("M5 竞赛证书技术输出数据可保存", store.Save());
+            var m5 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            Check("M5 竞赛与证书持久化", m5.Contest.Contests.Count == 1 && m5.Contest.Certifications.Count(c => c.Status == "passed") == 1);
+            Check("M5 平台与灵感持久化", m5.Blog.Platforms.Contains("掘金") && m5.Blog.Ideas.Count == 1);
+            Check("M5 本月发布统计正确", m5.Blog.Contents.Count(c => c.Status == "published" && c.PublishDate.StartsWith(DateTime.Today.ToString("yyyy-MM"))) == 1);
+            Check("M5 阅读量统计正确", m5.Blog.Contents.Sum(c => c.Reads) >= 100);
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);
