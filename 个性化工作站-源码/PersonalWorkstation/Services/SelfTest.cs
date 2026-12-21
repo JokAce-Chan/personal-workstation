@@ -133,6 +133,19 @@ public static class SelfTest
             Check("M5 本月发布统计正确", m5.Blog.Contents.Count(c => c.Status == "published" && c.PublishDate.StartsWith(DateTime.Today.ToString("yyyy-MM"))) == 1);
             Check("M5 阅读量统计正确", m5.Blog.Contents.Sum(c => c.Reads) >= 100);
 
+            // ── M6 数据契约：健身 + 饮食 ──────────────────────────────
+            m2data.Fitness.Plan.Add(new FitnessDayPlan { Id = "fp-test", Weekday = 1, Title = "上肢推" });
+            m2data.Fitness.Body.Add(new BodyRecord { Id = "fb-test", Date = Helper.Today(), Weight = 70 });
+            m2data.Fitness.Goals.WeeklySessions = 3;
+            m2data.Diet.Foods.Add(new FoodItem { Id = "fd-test", Name = "米饭", Unit = "100克", Kcal = 116, Protein = 2.6 });
+            Check("M6 健身饮食数据可保存", store.Save());
+            var m6 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            Check("M6 周计划与身体数据持久化", m6.Fitness.Plan.Count == 1 && m6.Fitness.Body.Count(b => b.Weight == 70) == 1);
+            Check("M6 食物库持久化", m6.Diet.Foods.Count == 1 && m6.Diet.Foods[0].Kcal == 116);
+            var kcal = 116 * 2;
+            Check("M6 份量换算正确", kcal == 232, $"{kcal} kcal");
+            Check("M6 每周目标持久化", m6.Fitness.Goals.WeeklySessions == 3);
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);

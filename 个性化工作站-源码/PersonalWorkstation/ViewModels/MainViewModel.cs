@@ -57,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitM3();
         InitM4();
         InitM5();
+        InitM6();
     }
 
     // ── 数据 ────────────────────────────────────────────────────────────
@@ -322,6 +323,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (_m3Ready && tab is not null && (tab.Key.StartsWith("course") || tab.Key.StartsWith("project"))) RefreshM3();
         if (_m4Ready && tab is not null && (tab.Key.StartsWith("algo") || tab.Key.StartsWith("career"))) RefreshM4();
         if (_m5Ready && tab is not null && (tab.Key.StartsWith("contest") || tab.Key.StartsWith("blog"))) RefreshM5();
+        if (_m6Ready && tab is not null && (tab.Key.StartsWith("fitness") || tab.Key.StartsWith("diet"))) RefreshM6();
         CurrentView = tab is null ? null : EnsureView(tab);
     }
 
@@ -366,6 +368,7 @@ public sealed partial class MainViewModel : ObservableObject
         RefreshM3();
         RefreshM4();
         RefreshM5();
+        RefreshM6();
         RefreshCurrentView();
     }
 

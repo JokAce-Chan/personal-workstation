@@ -35,6 +35,13 @@ public static class ViewFactory
             "blog-ideas" => new BlogIdeasView(),
             "blog-review" => new BlogReviewView(),
             "blog-platforms" => new BlogPlatformsView(),
+            "fitness-week" => new FitnessWeekView(),
+            "fitness-sessions" => new FitnessSessionsView(),
+            "fitness-body" => new FitnessBodyView(),
+            "fitness-goals" => new FitnessGoalsView(),
+            "diet-today" => new DietTodayView(),
+            "diet-foods" => new DietFoodsView(),
+            "diet-trend" => new DietTrendView(),
             _ => item.Key switch
             {
                 "settings" => new SettingsView { Section = tab.Key },
