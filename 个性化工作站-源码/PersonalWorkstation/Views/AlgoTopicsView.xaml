@@ -1,0 +1,48 @@
+<UserControl x:Class="PersonalWorkstation.Views.AlgoTopicsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="专题进度" Style="{StaticResource SectionTitle}"/>
+          <TextBlock Text="已刷题数从题目记录的标签自动统计，不手工维护。" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding TopicName, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="专题名称 如 动态规划"/>
+            <TextBox Grid.Column="1" Text="{Binding TopicTarget, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="目标题数"/>
+            <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="添加专题" Command="{Binding AddTopicCommand}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+        <ItemsControl ItemsSource="{Binding TopicRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/><ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <Border Grid.Column="1" Height="8" Background="{DynamicResource NeutralSoft}" CornerRadius="4" VerticalAlignment="Center" ClipToBounds="True">
+                    <Border Background="{DynamicResource Accent}" CornerRadius="4" HorizontalAlignment="Left" Width="{Binding Percent}"/>
+                  </Border>
+                  <TextBlock Grid.Column="2" Text="{Binding ProgressText}" Style="{StaticResource Dim}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  <Button Grid.Column="3" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10"
+                          Command="{Binding DataContext.DeleteTopicCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding Topic}"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="还没有专题。" Style="{StaticResource Dim}" Visibility="{Binding TopicRows.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

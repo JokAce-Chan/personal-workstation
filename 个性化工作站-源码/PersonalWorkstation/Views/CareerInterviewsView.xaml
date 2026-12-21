@@ -1,0 +1,48 @@
+<UserControl x:Class="PersonalWorkstation.Views.CareerInterviewsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="面试记录" Style="{StaticResource SectionTitle}"/>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" ItemsSource="{Binding Companies}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding InterviewCompanyId}" Height="30" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" Text="{Binding InterviewRound, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="轮次"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding InterviewModes}" DisplayMemberPath="Key" SelectedValuePath="Value" SelectedValue="{Binding InterviewMode}" Height="30" Margin="0,0,8,0"/>
+            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="添加面试" Command="{Binding AddInterviewCommand}"/>
+          </Grid>
+          <TextBlock Text="问题清单、回答要点、复盘：添加后可在下方展开填写（选中面试条目）。" Style="{StaticResource Dim}"/>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding Interviews}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,8">
+                  <StackPanel>
+                    <Grid>
+                      <TextBlock Text="{Binding Position}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Width="160" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Round, StringFormat=第{0}轮}" Style="{StaticResource Dim}" Margin="160,0,0,0" Width="60" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Date}" Style="{StaticResource Dim}" Margin="220,0,0,0" Width="100" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Result}" Style="{StaticResource Dim}" Margin="320,0,0,0" VerticalAlignment="Center"/>
+                      <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                              Command="{Binding DataContext.DeleteInterviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    </Grid>
+                    <TextBlock Text="{Binding Questions}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock Text="{Binding Reflection}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有面试记录。" Style="{StaticResource Dim}" Visibility="{Binding Interviews.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

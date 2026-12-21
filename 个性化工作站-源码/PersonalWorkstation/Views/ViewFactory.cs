@@ -22,6 +22,13 @@ public static class ViewFactory
             "project-team" => new ProjectTeamView(),
             "project-snippets" => new ProjectSnippetsView(),
             "project-notes" => new ProjectNotesView(),
+            "algo-problems" => new AlgoProblemsView(),
+            "algo-topics" => new AlgoTopicsView(),
+            "algo-review" => new AlgoReviewView(),
+            "career-companies" => new CareerCompaniesView(),
+            "career-applications" => new CareerApplicationsView(),
+            "career-interviews" => new CareerInterviewsView(),
+            "career-offers" => new CareerOffersView(),
             _ => item.Key switch
             {
                 "settings" => new SettingsView { Section = tab.Key },

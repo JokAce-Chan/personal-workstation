@@ -1,0 +1,46 @@
+<UserControl x:Class="PersonalWorkstation.Views.CareerApplicationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1120" HorizontalAlignment="Left" MinWidth="820">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="投递记录" Style="{StaticResource SectionTitle}"/>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" ItemsSource="{Binding Companies}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding ApplyCompanyId}" Height="30" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" Text="{Binding ApplyPosition, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="岗位"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding ApplyChannels}" Text="{Binding ApplyChannel}" IsEditable="True" Height="30" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="3" Text="{Binding ApplyNextDue, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="下一步截止日期"/>
+            <Button Grid.Column="4" Style="{StaticResource PrimaryButton}" Content="记录投递" Command="{Binding AddApplicationCommand}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <ItemsControl ItemsSource="{Binding ApplicationRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,8">
+                  <Grid>
+                    <TextBlock Text="{Binding CompanyName}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Width="120" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Position}" Foreground="{DynamicResource TextSecondary}" Margin="120,0,0,0" Width="120" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Channel}" Style="{StaticResource Dim}" Margin="240,0,0,0" Width="70" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding NextAction}" Style="{StaticResource Dim}" Margin="310,0,0,0" Width="140" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding NextDue}" Foreground="{DynamicResource Warning}" Margin="450,0,0,0" VerticalAlignment="Center"
+                               Visibility="{Binding IsDue, Converter={StaticResource BoolToVis}}"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteApplicationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding App}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有投递记录。" Style="{StaticResource Dim}" Visibility="{Binding ApplicationRows.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

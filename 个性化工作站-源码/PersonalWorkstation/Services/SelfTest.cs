@@ -107,6 +107,19 @@ public static class SelfTest
             var progress = (int)Math.Round(m3.Project.Tasks.Count(t => t.Status == "done") * 100.0 / m3.Project.Tasks.Count);
             Check("M3 项目进度按比例计算", progress == 100, $"{progress}%");
 
+            // ── M4 数据契约：刷题 + 实习求职 ──────────────────────────
+            m2data.Algo.Problems.Add(new AlgoProblem { Id = "a-test", Title = "两数之和", Difficulty = "easy", Status = "solved", SolvedDate = Helper.Today(), Tags = new List<string> { "数组" } });
+            m2data.Algo.Topics.Add(new AlgoTopic { Id = "at-test", Name = "数组", Target = 50 });
+            m2data.Career.Companies.Add(new Company { Id = "co-test", Name = "测试公司", Priority = "high" });
+            m2data.Career.Applications.Add(new Application { Id = "ap-test", CompanyId = "co-test", Status = "interviewing", NextActionDue = Helper.Today() });
+            m2data.Career.Offers.Add(new Offer { Id = "of-test", CompanyId = "co-test", Salary = "300/天", Status = "considering" });
+            Check("M4 刷题求职数据可保存", store.Save());
+            var m4 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            Check("M4 刷题记录与专题持久化", m4.Algo.Problems.Count(p => p.Id == "a-test") == 1 && m4.Algo.Topics.Count == 1);
+            Check("M4 今日刷题数统计正确", m4.Algo.Problems.Count(p => p.SolvedDate == Helper.Today() && p.Status == "solved") >= 1);
+            Check("M4 投递与到期提醒数据持久化", m4.Career.Applications.Count(a => a.NextActionDue == Helper.Today()) == 1);
+            Check("M4 Offer 持久化", m4.Career.Offers.Count == 1 && m4.Career.Offers[0].Salary == "300/天");
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);
@@ -119,7 +132,7 @@ public static class SelfTest
             var restored = store.RestoreBackup(backupName, out var restoreMessage);
             Check("恢复备份成功", restored, restoreMessage);
             store.LoadWithRecovery();
-            Check("恢复后记录回来了", store.Data.Career.Companies.Count == 1);
+            Check("恢复后记录回来了", store.Data.Career.Companies.Count >= 1 && store.Data.Career.Companies.Any(c => c.Name == "测试公司"));
 
             var importSource = Path.Combine(root, "import-test.json");
             data.Career.Companies[0].Name = "导入后的公司";
