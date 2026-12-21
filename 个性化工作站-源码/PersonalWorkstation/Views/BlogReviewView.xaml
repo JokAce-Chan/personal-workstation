@@ -20,11 +20,15 @@
                 <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,6"
                         Visibility="{Binding Status, Converter={StaticResource StringEqual}, ConverterParameter=published}">
                   <Grid>
-                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" Width="220" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Reads, StringFormat=阅读 {0}}" Style="{StaticResource Dim}" Margin="220,0,0,0" Width="80" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Likes, StringFormat=赞 {0}}" Style="{StaticResource Dim}" Margin="300,0,0,0" Width="60" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Favorites, StringFormat=藏 {0}}" Style="{StaticResource Dim}" Margin="360,0,0,0" Width="60" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding Retro}" Style="{StaticResource Dim}" Margin="420,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="220"/><ColumnDefinition Width="80"/><ColumnDefinition Width="60"/>
+                      <ColumnDefinition Width="60"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Reads, StringFormat=阅读 {0}}" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Likes, StringFormat=赞 {0}}" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Favorites, StringFormat=藏 {0}}" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="4" Text="{Binding Retro}" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                   </Grid>
                 </Border>
               </DataTemplate>

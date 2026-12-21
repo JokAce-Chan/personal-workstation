@@ -42,11 +42,35 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 return;
             }
+
+            // Ctrl+K：跳到首页的快速备忘（备忘输入框在该页）
+            if (e.Key == Key.K)
+            {
+                _vm.SelectByKey("home");
+                e.Handled = true;
+                return;
+            }
+
+            // Ctrl+N：跳到当前模块，便于用页面内的输入框新增
+            if (e.Key == Key.N)
+            {
+                if (_vm.SelectedItem is not null) _vm.SelectByKey(_vm.SelectedItem.Key);
+                e.Handled = true;
+                return;
+            }
         }
 
         if (e.Key == Key.F5)
         {
             _vm.ReloadCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        // Esc：回到首页总览
+        if (e.Key == Key.Escape)
+        {
+            _vm.SelectByKey("home");
             e.Handled = true;
         }
     }

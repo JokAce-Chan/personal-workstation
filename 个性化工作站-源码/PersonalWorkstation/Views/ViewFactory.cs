@@ -42,6 +42,9 @@ public static class ViewFactory
             "diet-today" => new DietTodayView(),
             "diet-foods" => new DietFoodsView(),
             "diet-trend" => new DietTrendView(),
+            "ent-collection" => new EntCollectionView(),
+            "ent-sessions" => new EntSessionsView(),
+            "ent-stats" => new EntStatsView(),
             _ => item.Key switch
             {
                 "settings" => new SettingsView { Section = tab.Key },

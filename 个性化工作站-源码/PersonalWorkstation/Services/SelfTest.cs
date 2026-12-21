@@ -146,6 +146,14 @@ public static class SelfTest
             Check("M6 份量换算正确", kcal == 232, $"{kcal} kcal");
             Check("M6 每周目标持久化", m6.Fitness.Goals.WeeklySessions == 3);
 
+            // ── M7 数据契约：游戏娱乐 ─────────────────────────────────
+            m2data.Entertainment.Library.Add(new MediaItem { Id = "em-test", Title = "塞尔达", Type = "game", Status = "playing" });
+            m2data.Entertainment.Sessions.Add(new MediaSession { Id = "es-test", ItemId = "em-test", Date = Helper.Today(), Minutes = 30 });
+            Check("M7 娱乐数据可保存", store.Save());
+            var m7 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            Check("M7 收藏与时长持久化", m7.Entertainment.Library.Count == 1 && m7.Entertainment.Sessions.Count(s => s.Minutes == 30) == 1);
+            Check("M7 本周时长统计正确", m7.Entertainment.Sessions.Where(s => DateTime.TryParse(s.Date, out var d) && d >= DateTime.Today.AddDays(-6)).Sum(s => s.Minutes) >= 30);
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);

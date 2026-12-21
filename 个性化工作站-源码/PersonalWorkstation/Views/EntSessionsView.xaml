@@ -1,0 +1,44 @@
+<UserControl x:Class="PersonalWorkstation.Views.EntSessionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <Grid>
+            <TextBlock Text="时长记录" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding EntertainStatText}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
+          </Grid>
+          <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox Grid.Column="0" ItemsSource="{Binding MediaLibrary}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding SessionItemId}" Height="30" Margin="0,0,8,0"/>
+            <TextBox Grid.Column="1" Text="{Binding SessionDate, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="日期，留空=今天"/>
+            <TextBox Grid.Column="2" Text="{Binding SessionMinutes, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0" VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="分钟"/>
+            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="记录" Command="{Binding AddSessionQuickCommand}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+        <ItemsControl ItemsSource="{Binding MediaSessions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,7">
+                <Grid>
+                  <TextBlock Text="{Binding Date}" Foreground="{DynamicResource TextPrimary}" Width="110" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Minutes, StringFormat={}{0} 分钟}" Foreground="{DynamicResource Accent}" Margin="110,0,0,0" VerticalAlignment="Center"/>
+                  <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                          Command="{Binding DataContext.DeleteSessionCommand2, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="还没有时长记录。" Style="{StaticResource Dim}" Visibility="{Binding MediaSessions.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
