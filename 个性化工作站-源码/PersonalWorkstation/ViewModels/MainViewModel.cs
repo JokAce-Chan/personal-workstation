@@ -54,6 +54,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         SelectItem(AllItems.First());
         InitM2();
+        InitM3();
     }
 
     // ── 数据 ────────────────────────────────────────────────────────────
@@ -316,6 +317,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var other in VisibleTabs) other.IsSelected = ReferenceEquals(other, tab);
         SelectedTab = tab;
         if (_m2Ready && tab is not null && (tab.Key.StartsWith("home") || tab.Key.StartsWith("plan"))) RefreshM2();
+        if (_m3Ready && tab is not null && (tab.Key.StartsWith("course") || tab.Key.StartsWith("project"))) RefreshM3();
         CurrentView = tab is null ? null : EnsureView(tab);
     }
 
@@ -357,6 +359,7 @@ public sealed partial class MainViewModel : ObservableObject
         Raise(nameof(ModuleSummary));
         Raise(nameof(TodayText));
         RefreshM2();
+        RefreshM3();
         RefreshCurrentView();
     }
 

@@ -12,6 +12,10 @@
       <views:InvertBoolToVisibility x:Key="InvertBoolToVis"/>
       <views:CountToVisibility x:Key="ZeroToVisible"/>
       <views:BoolToOpacity x:Key="BoolToOpacity"/>
+      <views:DueToneConverter x:Key="DueTone"/>
+      <views:CountdownConverter x:Key="Countdown"/>
+      <views:StringEqualConverter x:Key="StringEqual"/>
+      <views:StringEqualBoolConverter x:Key="StringEqualBool"/>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

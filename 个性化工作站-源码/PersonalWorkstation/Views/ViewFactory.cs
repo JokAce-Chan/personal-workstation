@@ -15,6 +15,13 @@ public static class ViewFactory
             "home-overview" => new HomeView(),
             "plan-tasks" => new PlanTasksView(),
             "plan-calendar" => new PlanCalendarView(),
+            "course-timetable" => new CourseTimetableView(),
+            "course-homework" => new CourseHomeworkView(),
+            "course-exam" => new CourseExamView(),
+            "project-board" => new ProjectBoardView(),
+            "project-team" => new ProjectTeamView(),
+            "project-snippets" => new ProjectSnippetsView(),
+            "project-notes" => new ProjectNotesView(),
             _ => item.Key switch
             {
                 "settings" => new SettingsView { Section = tab.Key },

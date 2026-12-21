@@ -91,6 +91,22 @@ public static class SelfTest
             Check("M2 任务顺延到明天后落在新日期键",
                 m2.Plans[tomorrow].Any(t => t.Title == "高优先任务") && !m2.Plans[today].Any(t => t.Title == "高优先任务"));
 
+            // ── M3 数据契约：课程与作业 + 项目实战 ────────────────────
+            m2data.Course.Courses.Add(new Course { Id = "c-test", Name = "软件工程", WeekFrom = 1, WeekTo = 18 });
+            m2data.Course.Slots.Add(new CourseSlot { Id = "s-test", CourseId = "c-test", Weekday = 1, PeriodFrom = 3, PeriodTo = 4 });
+            m2data.Course.Homeworks.Add(new Homework { Id = "h-test", CourseId = "c-test", Title = "报告", DueAt = Helper.Date(DateTime.Today.AddDays(2)), Status = "todo" });
+            m2data.Course.ReviewItems.Add(new ReviewItem { Id = "r-test", CourseId = "c-test", Title = "知识点", Mastered = true });
+            m2data.Project.Projects.Add(new Project { Id = "p-test", Name = "课程设计", Status = "active" });
+            m2data.Project.Tasks.Add(new ProjectTask { Id = "pt-test", ProjectId = "p-test", Title = "任务", Status = "done" });
+            m2data.Project.Milestones.Add(new Milestone { Id = "m-test", ProjectId = "p-test", Name = "概要设计", Done = false });
+            Check("M3 课程作业项目数据可保存", store.Save());
+            var m3 = AppJson.Deserialize<AppData>(File.ReadAllText(store.DataFile, Encoding.UTF8))!;
+            Check("M3 课程与课表格子持久化", m3.Course.Courses.Count == 1 && m3.Course.Slots.Count == 1 && m3.Course.Slots[0].CourseId == "c-test");
+            Check("M3 作业与复习进度持久化", m3.Course.Homeworks.Count == 1 && m3.Course.ReviewItems.Count(r => r.Mastered) == 1);
+            Check("M3 项目待办与里程碑持久化", m3.Project.Projects.Count == 1 && m3.Project.Tasks.Count(t => t.Status == "done") == 1 && m3.Project.Milestones.Count == 1);
+            var progress = (int)Math.Round(m3.Project.Tasks.Count(t => t.Status == "done") * 100.0 / m3.Project.Tasks.Count);
+            Check("M3 项目进度按比例计算", progress == 100, $"{progress}%");
+
             var backupName = store.CreateBackup();
             var backupPath = Path.Combine(store.BackupDir, backupName);
             Check("备份文件已生成", File.Exists(backupPath), backupName);

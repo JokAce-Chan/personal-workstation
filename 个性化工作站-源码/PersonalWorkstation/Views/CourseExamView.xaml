@@ -1,0 +1,76 @@
+<UserControl x:Class="PersonalWorkstation.Views.CourseExamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="考试" Style="{StaticResource SectionTitle}"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding NewExamTitle, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="考试名称"/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Courses}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                      SelectedValue="{Binding NewExamCourseId}" Height="30" Margin="0,0,8,0" ToolTip="课程"/>
+            <TextBox Grid.Column="2" Text="{Binding NewExamAt, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="考试时间 如 2026-12-30 09:00"/>
+            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="添加考试" Command="{Binding AddExamCommand}"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Exams}" Margin="0,12,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid>
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" Width="220" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ExamAt, Converter={StaticResource Countdown}}" Style="{StaticResource Dim}" Margin="220,0,0,0" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteExamCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <Grid>
+            <TextBlock Text="复习清单" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding ReviewStatText}" Style="{StaticResource Muted}" HorizontalAlignment="Right"/>
+          </Grid>
+          <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding NewReviewTitle, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="知识点"/>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Courses}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                      SelectedValue="{Binding NewReviewCourseId}" Height="30" Margin="0,0,8,0" ToolTip="课程"/>
+            <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Content="添加" Command="{Binding AddReviewCommand}"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding ReviewItems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid>
+                    <CheckBox IsChecked="{Binding Mastered, Mode=OneWay}" VerticalAlignment="Center"
+                              Command="{Binding DataContext.ToggleReviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" Margin="24,0,0,0" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteReviewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有知识点，先在上面添加。" Style="{StaticResource Dim}" Margin="0,8,0,0"
+                     Visibility="{Binding ReviewItems.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

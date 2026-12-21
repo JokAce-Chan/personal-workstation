@@ -1,0 +1,85 @@
+<UserControl x:Class="PersonalWorkstation.Views.CourseTimetableView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,20,24,24">
+    <StackPanel MaxWidth="1000" HorizontalAlignment="Left" MinWidth="720">
+
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+        <StackPanel>
+          <TextBlock Text="课程管理" Style="{StaticResource SectionTitle}"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Text="{Binding NewCourseName, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="课程名称"/>
+            <TextBox Grid.Column="1" Text="{Binding NewCourseTeacher, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="教师"/>
+            <TextBox Grid.Column="2" Text="{Binding NewCourseRoom, UpdateSourceTrigger=PropertyChanged}" Height="30" Margin="0,0,8,0"
+                     VerticalContentAlignment="Center" Padding="8,0" Background="{DynamicResource InputBg}" BorderBrush="{DynamicResource PanelBorder}" BorderThickness="1" Foreground="{DynamicResource TextPrimary}" ToolTip="教室"/>
+            <Button Grid.Column="3" Style="{StaticResource PrimaryButton}" Content="添加课程" Command="{Binding AddCourseCommand}"/>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Courses}" Margin="0,12,0,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid>
+                    <TextBlock Text="{Binding Name, StringFormat=课程：{0}}" Foreground="{DynamicResource TextPrimary}" FontWeight="SemiBold" Width="240"/>
+                    <TextBlock Text="{Binding Teacher, StringFormat=教师：{0}}" Style="{StaticResource Dim}" Margin="240,0,0,0" Width="160"/>
+                    <TextBlock Text="{Binding Room, StringFormat=教室：{0}}" Style="{StaticResource Dim}" Margin="400,0,0,0"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteCourseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" ToolTip="删除课程"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="还没有课程，先在上面添加一门。" Style="{StaticResource Dim}" Margin="0,8,0,0"
+                     Visibility="{Binding Courses.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="周视图课表" Style="{StaticResource SectionTitle}"/>
+          <TextBlock Text="选课程、星期和节次后加入课表；同一节次已有课会提示冲突。可把某节标记为停课。" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <ComboBox ItemsSource="{Binding Courses}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                      SelectedValue="{Binding NewHomeworkCourseId}" Width="160" Height="30" Margin="0,0,8,0"/>
+            <ComboBox Text="{Binding NewSlotWeekday}" Width="70" Height="30" Margin="0,0,8,0" IsEditable="True" ToolTip="星期 1-7">
+              <ComboBoxItem Content="1"/><ComboBoxItem Content="2"/><ComboBoxItem Content="3"/>
+              <ComboBoxItem Content="4"/><ComboBoxItem Content="5"/><ComboBoxItem Content="6"/><ComboBoxItem Content="7"/>
+            </ComboBox>
+            <ComboBox Text="{Binding NewSlotPeriod}" Width="70" Height="30" Margin="0,0,8,0" IsEditable="True" ToolTip="节次">
+              <ComboBoxItem Content="1"/><ComboBoxItem Content="2"/><ComboBoxItem Content="3"/><ComboBoxItem Content="4"/>
+              <ComboBoxItem Content="5"/><ComboBoxItem Content="6"/><ComboBoxItem Content="7"/><ComboBoxItem Content="8"/>
+            </ComboBox>
+            <Button Style="{StaticResource PrimaryButton}" Content="加入课表" Command="{Binding AddSlotSimpleCommand}"/>
+          </StackPanel>
+
+          <TextBlock Text="已安排：" Style="{StaticResource Muted}" Margin="0,0,0,4"/>
+          <ItemsControl ItemsSource="{Binding SlotRows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="0,6">
+                  <Grid>
+                    <TextBlock Text="{Binding WeekdayText}" Foreground="{DynamicResource TextPrimary}" Width="50" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding PeriodText}" Style="{StaticResource Dim}" Width="70" Margin="50,0,0,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding CourseName}" Foreground="{DynamicResource TextPrimary}" Margin="120,0,0,0" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource SecondaryButton}" Content="停课/恢复" Height="26" FontSize="11" HorizontalAlignment="Right" Margin="0,0,40,0"
+                            Command="{Binding DataContext.ToggleSlotCancelledSimpleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource Dim}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,90,0"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" HorizontalAlignment="Right"
+                            Command="{Binding DataContext.DeleteSlotSimpleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="课表还是空的。" Style="{StaticResource Dim}" Margin="0,8,0,0"
+                     Visibility="{Binding SlotRows.Count, Converter={StaticResource ZeroToVisible}}"/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
